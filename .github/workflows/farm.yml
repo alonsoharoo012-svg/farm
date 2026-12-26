@@ -1,0 +1,21 @@
+on:
+  workflow_dispatch:
+    inputs:
+      api:   { required: true }
+      token: { required: true }
+      tabs:  { default: "4" }
+concurrency:
+  group: farm
+  cancel-in-progress: true
+jobs:
+  farm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright requests && playwright install --with-deps chromium
+      - run: python worker.py
+        env:
+          API: ${{ inputs.api }}
+          BOT_TOKEN: ${{ inputs.token }}
+          TABS: ${{ inputs.tabs }}
